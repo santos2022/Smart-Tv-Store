@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+<title>Smart TV Store - 6 Apps Funcionando</title>
+<style>
+    * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        margin: 0;
+        font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+        background: linear-gradient(135deg, #0a0e27 0%, #1a1a2e 100%);
+        color: white;
+        padding-bottom: 80px;
+    }
+
+    .bottom-menu {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: rgba(0, 0, 0, 0.95);
+        backdrop-filter: blur(20px);
+        display: flex;
+        justify-content: space-around;
+        padding: 10px 8px;
+        border-top: 1px solid rgba(255,255,255,0.1);
+        z-index: 100;
+        flex-wrap: wrap;
+    }
+
+    .bottom-menu button {
+        background: rgba(255,255,255,0.1);
+        border: none;
+        color: white;
+        padding: 8px 12px;
+        border-radius: 30px;
+        font-size: 12px;
+        font-weight: bold;
+        cursor: pointer;
+        flex: 1;
+        min-width: 65px;
+        transition: all 0.2s;
+    }
+
+    .bottom-menu button.active {
+        background: linear-gradient(90deg, #667eea, #764ba2);
+    }
+
+    .bottom-menu button:active {
+        transform: scale(0.95);
+    }
+
+    .content {
+        padding: 20px 16px;
+    }
+
+    .content h1 {
+        font-size: 24px;
+        margin-bottom: 20px;
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 15px;
+    }
+
+    .card {
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 16px;
+        overflow: hidden;
+        cursor: pointer;
+        border: 1px solid rgba(255,255,255,0.1);
+        transition: transform 0.1s;
+    }
+
+    .card:active {
+        transform: scale(0.97);
+    }
+
+    .card-img {
+        width: 100%;
+        height: 120px;
+        object-fit: cover;
+    }
+
+    .card-content {
+        padding: 12px;
+    }
+
+    .card h3 {
+        margin: 0 0 5px 0;
+        font-size: 15px;
+    }
+
+    .card p {
+        margin: 0;
+        font-size: 10px;
+        color: #ccc;
+    }
+
+    button {
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        border: none;
+        color: white;
+        padding: 8px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 12px;
+        margin-top: 8px;
+        width: 100%;
+        font-weight: bold;
+    }
+
+    .btn-danger {
+        background: linear-gradient(90deg, #ff4757, #c0392b);
+    }
+
+    /* Modal do App */
+    .app-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: #000;
+        z-index: 1000;
+        display: none;
+        flex-direction: column;
+    }
+
+    .app-modal.active {
+        display: flex;
+    }
+
+    .app-header {
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        padding: 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .app-header button {
+        width: auto;
+        padding: 8px 20px;
+        margin: 0;
+        background: #ff4757;
+    }
+
+    .app-content {
+        flex: 1;
+        overflow-y: auto;
+        background: #0f0f0f;
+    }
+
+    /* Player de Vídeo */
+    .video-player-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: #000;
+        z-index: 2000;
+        display: none;
+        flex-direction: column;
+    }
+
+    .video-player-modal.active {
+        display: flex;
+    }
+
+    .video-header {
+        background: rgba(0,0,0,0.9);
+        padding: 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .video-header button {
+        width: auto;
+        padding: 8px 20px;
+        margin: 0;
+        background: #ff4757;
+    }
+
+    video {
+        flex: 1;
+        width: 100%;
+        outline: none;
+    }
+
+    .video-controls {
+        background: rgba(0,0,0,0.9);
+        padding: 15px;
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .video-controls button {
+        width: auto;
+        padding: 8px 20px;
+        margin: 0;
+    }
+
+    /* YouTube Style */
+    .youtube-header {
+        background: #0f0f0f;
+        padding: 15px;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+    
+    .search-container {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+    
+    .search-input {
+        flex: 1;
+        background: #212121;
+        border: none;
+        padding: 12px 15px;
+        border-radius: 25px;
+        color: white;
+        font-size: 14px;
+    }
+    
+    .search-button {
+        width: auto;
+        background: #ff0000;
+        margin: 0;
+        padding: 12px 20px;
+        border-radius: 25px;
+    }
+    
+    .video-card {
+        display: flex;
+        gap: 10px;
+        padding: 12px;
+        border-bottom: 1px solid #272727;
+        cursor: pointer;
+        transition: background 0.1s;
+    }
+    
+    .video-card:active {
+        background: #272727;
+    }
+    
+    .video-thumb {
+        width: 120px;
+        height: 70px;
+        border-radius: 8px;
+        object-fit: cover;
+    }
+    
+    .video-info {
+        flex: 1;
+    }
+    
+    .video-info h4 {
+        margin: 0 0 5px;
+        font-size: 14px;
+        color: white;
+    }
+    
+    .video-info p {
+        font-size: 11px;
+        color: #aaa;
+        margin: 0;
+    }
+
+    /* Netflix Style */
+    .netflix-header {
+        background: #141414;
+        padding: 15px;
+    }
+    
+    .netflix-row {
+        margin: 20px 0;
+    }
+    
+    .netflix-row h3 {
+        padding-left: 15px;
+        margin-bottom: 10px;
+        color: white;
+    }
+    
+    .netflix-items {
+        display: flex;
+        overflow-x: auto;
+        gap: 10px;
+        padding: 0 15px;
+    }
+    
+    .netflix-item {
+        min-width: 130px;
+        cursor: pointer;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #1f1f1f;
+    }
+    
+    .netflix-item-img {
+        width: 100%;
+        height: 170px;
+        object-fit: cover;
+    }
+    
+    .netflix-item-title {
+        padding: 8px;
+        font-size: 12px;
+        text-align: center;
+        color: white;
+    }
+
+    /* Spotify Style */
+    .spotify-header {
+        background: #1DB954;
+        padding: 15px;
+        text-align: center;
+    }
+    
+    .playlist-item {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 12px 15px;
+        border-bottom: 1px solid #282828;
+        cursor: pointer;
+    }
+    
+    .playlist-item:active {
+        background: #282828;
+    }
+    
+    .playlist-img {
+        width: 50px;
+        height: 50px;
+        border-radius: 8px;
+        object-fit: cover;
+    }
+
+    /* TikTok Style */
+    .tiktok-video {
+        margin: 10px;
+        border-radius: 20px;
+        overflow: hidden;
+        cursor: pointer;
+        background: #1a1a1a;
+    }
+    
+    .tiktok-img {
+        width: 100%;
+        height: 300px;
+        object-fit: cover;
+    }
+    
+    .tiktok-info {
+        padding: 15px;
+    }
+
+    /* Download Bar */
+    .download-bar {
+        position: fixed;
+        bottom: 80px;
+        left: 10px;
+        right: 10px;
+        background: #1a1a2e;
+        border-radius: 12px;
+        padding: 12px;
+        border-left: 4px solid #667eea;
+        z-index: 200;
+        display: none;
+    }
+    
+    .progress-bg {
+        height: 6px;
+        background: rgba(255,255,255,0.2);
+        border-radius: 3px;
+        margin-top: 8px;
+    }
+    
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        width: 0%;
+        transition: width 0.3s;
+    }
+    
+    .toast {
+        position: fixed;
+        bottom: 100px;
+        left: 20px;
+        right: 20px;
+        background: rgba(0,0,0,0.9);
+        color: white;
+        padding: 12px;
+        border-radius: 50px;
+        text-align: center;
+        z-index: 300;
+        display: none;
+        font-size: 13px;
+    }
+</style>
+</head>
+<body>
+
+<div class="bottom-menu">
+    <button id="menu-home" class="active">🏠 Início</button>
+    <button id="menu-apps">📱 Apps</button>
+    <button id="menu-downloads">✅ Downloads</button>
+    <button id="menu-playstore">🛍️ Play Store</button>
+</div>
+
+<div class="content">
+    <h1 id="page-title">🏠 Início</h1>
+    <div id="featured" style="background: rgba(102,126,234,0.2); border-radius: 16px; padding: 15px; margin-bottom: 20px; text-align: center;">
+        <span style="font-size: 24px;">📱</span>
+        <p style="margin: 5px 0 0; font-size: 13px;">6 APPS FUNCIONANDO: YouTube, Netflix, Spotify, TikTok, Prime Video, Disney+</p>
+    </div>
+    <div class="grid" id="grid"></div>
+</div>
+
+<!-- Modal para abrir os apps -->
+<div id="appModal" class="app-modal">
+    <div class="app-header">
+        <span id="modalTitle" style="font-weight: bold;">Abrindo App</span>
+        <button id="closeModalBtn">✖ Fechar</button>
+    </div>
+    <div id="modalContent" class="app-content"></div>
+</div>
+
+<!-- Player de Vídeo Global -->
+<div id="videoModal" class="video-player-modal">
+    <div class="video-header">
+        <span id="videoTitle">🎬 Reproduzindo</span>
+        <button id="closeVideoBtn">✖ Fechar</button>
+    </div>
+    <video id="globalVideoPlayer" controls autoplay playsinline></video>
+    <div class="video-controls">
+        <button id="playPauseVideoBtn">⏸ Pausar</button>
+        <button id="fullscreenVideoBtn">⛶ Tela Cheia</button>
+    </div>
+</div>
+
+<!-- Download Progress -->
+<div id="downloadBar" class="download-bar">
+    <div id="downloadName">Baixando...</div>
+    <div class="progress-bg"><div class="progress-fill" id="progressFill"></div></div>
+    <div id="downloadPercent" style="font-size: 11px; margin-top: 5px;">0%</div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+    // ==================== URLS DE VÍDEOS FUNCIONANDO ====================
+    const VIDEO_URLS = {
+        video1: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+        video2: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+        video3: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFunflies.mp4",
+        video4: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",
+        video5: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4",
+        video6: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4",
+        video7: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4",
+        video8: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/WhatCar.mp4"
+    };
+
+    // ==================== IMAGENS ====================
+    const IMGS = {
+        youtube: "https://img.icons8.com/color/96/youtube-play.png",
+        netflix: "https://img.icons8.com/color/96/netflix.png",
+        spotify: "https://img.icons8.com/color/96/spotify.png",
+        tiktok: "https://img.icons8.com/color/96/tiktok.png",
+        prime: "https://img.icons8.com/color/96/amazon-prime-video.png",
+        disney: "https://img.icons8.com/color/96/disney-plus.png",
+        poster1: "https://image.tmdb.org/t/p/w500/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg",
+        poster2: "https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",
+        poster3: "https://image.tmdb.org/t/p/w500/7RyHsO4yDXtBv1zUU3jT2He7TNH.jpg",
+        poster4: "https://image.tmdb.org/t/p/w500/x2LSRK2Cm7MZhjluni1msVJ3wDF.jpg"
+    };
+
+    // ==================== VÍDEOS DO YOUTUBE ====================
+    const youtubeVideos = [
+        { id: 1, title: "Matrix Resurrections - Trailer", views: "2.5M", time: "2:30", url: VIDEO_URLS.video1, img: IMGS.poster1 },
+        { id: 2, title: "Interestelar - Cena Final", views: "1.8M", time: "4:15", url: VIDEO_URLS.video2, img: IMGS.poster2 },
+        { id: 3, title: "Vingadores - Batalha Final", views: "5.2M", time: "6:45", url: VIDEO_URLS.video3, img: IMGS.poster3 },
+        { id: 4, title: "Stranger Things - Melhores", views: "3.1M", time: "8:20", url: VIDEO_URLS.video4, img: IMGS.poster4 },
+        { id: 5, title: "The Crown - Cena Icônica", views: "1.2M", time: "3:45", url: VIDEO_URLS.video5, img: IMGS.poster1 },
+        { id: 6, title: "Breaking Bad - Melhores", views: "2.8M", time: "7:30", url: VIDEO_URLS.video6, img: IMGS.poster2 }
+    ];
+
+    // ==================== CONTEÚDO NETFLIX ====================
+    const netflixContent = [
+        { id: 1, title: "Stranger Things", url: VIDEO_URLS.video4, img: IMGS.poster4 },
+        { id: 2, title: "The Crown", url: VIDEO_URLS.video5, img: IMGS.poster1 },
+        { id: 3, title: "Breaking Bad", url: VIDEO_URLS.video6, img: IMGS.poster2 },
+        { id: 4, title: "Matrix", url: VIDEO_URLS.video1, img: IMGS.poster3 },
+        { id: 5, title: "Interestelar", url: VIDEO_URLS.video2, img: IMGS.poster4 },
+        { id: 6, title: "Vingadores", url: VIDEO_URLS.video3, img: IMGS.poster1 }
+    ];
+
+    // ==================== 6 APPS DISPONÍVEIS ====================
+    const availableApps = [
+        { id: 1, name: "YouTube", icon: IMGS.youtube, size: "35MB", description: "Assista vídeos com busca e reprodução", appType: "youtube" },
+        { id: 2, name: "Netflix", icon: IMGS.netflix, size: "28MB", description: "Séries e filmes exclusivos", appType: "netflix" },
+        { id: 3, name: "Spotify", icon: IMGS.spotify, size: "22MB", description: "Músicas e playlists", appType: "spotify" },
+        { id: 4, name: "TikTok", icon: IMGS.tiktok, size: "65MB", description: "Vídeos curtos viciantes", appType: "tiktok" },
+        { id: 5, name: "Prime Video", icon: IMGS.prime, size: "32MB", description: "Amazon Originals", appType: "prime" },
+        { id: 6, name: "Disney+", icon: IMGS.disney, size: "30MB", description: "Disney, Marvel, Star Wars", appType: "disney" }
+    ];
+
+    const playStoreApps = [
+        { id: 101, name: "HBO Max", icon: IMGS.prime, size: "35MB", description: "Warner, DC, HBO", appType: "hbo" },
+        { id: 102, name: "Star+", icon: IMGS.disney, size: "28MB", description: "Esportes e séries", appType: "star" }
+    ];
+
+    let installedApps = JSON.parse(localStorage.getItem("installedApps")) || [];
+
+    // ==================== FUNÇÃO DE REPRODUÇÃO ====================
+    function playVideo(url, title) {
+        const modal = document.getElementById("videoModal");
+        const player = document.getElementById("globalVideoPlayer");
+        const titleSpan = document.getElementById("videoTitle");
+        
+        if (!url) {
+            toast("⚠️ Vídeo indisponível no momento");
+            return;
+        }
+        
+        player.src = url;
+        titleSpan.innerHTML = `🎬 ${title}`;
+        modal.classList.add("active");
+        player.play().catch(e => toast("Toque no play para começar"));
+        toast(`🎥 Reproduzindo: ${title}`);
+    }
+
+    function closeVideoPlayer() {
+        const modal = document.getElementById("videoModal");
+        const player = document.getElementById("globalVideoPlayer");
+        player.pause();
+        player.src = "";
+        modal.classList.remove("active");
+    }
+
+    // ==================== YOUTUBE APP ====================
+    function renderYouTube() {
+        let currentVideos = [...youtubeVideos];
+        
+        function renderList() {
+            const container = document.getElementById("ytList");
+            if (!container) return;
+            if (currentVideos.length === 0) {
+                container.innerHTML = `<div style="padding:40px;text-align:center;color:#888;">🔍 Nenhum vídeo encontrado</div>`;
+                return;
+            }
+            container.innerHTML = currentVideos.map(v => `
+                <div class="video-card" onclick="playVideo('${v.url}', '${v.title.replace(/'/g, "\\'")}')">
+                    <img class="video-thumb" src="${v.img}" onerror="this.src='https://via.placeholder.com/120x70/ff0000/white?text=Video'">
+                    <div class="video-info">
+                        <h4>${v.title}</h4>
+                        <p>${v.views} visualizações • ${v.time}</p>
+                    </div>
+                </div>
+            `).join("");
+        }
+        
+        function searchYoutube(query) {
+            if (!query.trim()) currentVideos = [...youtubeVideos];
+            else currentVideos = youtubeVideos.filter(v => v.title.toLowerCase().includes(query.toLowerCase()));
+            renderList();
+        }
+        
+        setTimeout(() => {
+            const input = document.getElementById("ytSearch");
+            const btn = document.getElementById("ytSearchBtn");
+            if (input) {
+                input.oninput = (e) => searchYoutube(e.target.value);
+                btn.onclick = () => searchYoutube(input.value);
+            }
+        }, 100);
+        
+        return `
+            <div style="background:#0f0f0f;min-height:100%">
+                <div class="youtube-header">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px">
+                        <h2 style="color:white;margin:0">▶️ YouTube</h2>
+                        <span style="background:#ff0000;padding:4px 12px;border-radius:20px;font-size:11px">BAIXADO</span>
+                    </div>
+                    <div class="search-container">
+                        <input type="text" id="ytSearch" class="search-input" placeholder="🔍 Pesquisar... Matrix, Vingadores, Stranger">
+                        <button id="ytSearchBtn" class="search-button">🔍 Buscar</button>
+                    </div>
+                    <p style="font-size:11px;color:#aaa;margin-top:8px">🔎 Clique em qualquer vídeo para assistir!</p>
+                </div>
+                <div id="ytList">
+                    ${youtubeVideos.map(v => `
+                        <div class="video-card" onclick="playVideo('${v.url}', '${v.title.replace(/'/g, "\\'")}')">
+                            <img class="video-thumb" src="${v.img}" onerror="this.src='https://via.placeholder.com/120x70/ff0000/white?text=Video'">
+                            <div class="video-info">
+                                <h4>${v.title}</h4>
+                                <p>${v.views} visualizações • ${v.time}</p>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    }
+
+    // ==================== NETFLIX APP ====================
+    function renderNetflix() {
+        const rows = [
+            { title: "🔥 Populares na TV", items: netflixContent.slice(0, 4) },
+            { title: "🎬 Lançamentos", items: netflixContent.slice(2, 6) },
+            { title: "⭐ Recomendados", items: netflixContent.slice(1, 5) }
+        ];
+        
+        return `
+            <div style="background:#141414;min-height:100%">
+                <div class="netflix-header">
+                    <div style="display:flex;justify-content:space-between;align-items:center">
+                        <h1 style="color:#e50914;margin:0">NETFLIX</h1>
+                        <span style="background:#e50914;padding:4px 10px;border-radius:20px;font-size:11px">BAIXADO</span>
+                    </div>
+                    <p style="font-size:12px;color:#ccc;margin-top:10px">🎬 Toque em qualquer conteúdo para reproduzir!</p>
+                </div>
+                ${rows.map(row => `
+                    <div class="netflix-row">
+                        <h3>${row.title}</h3>
+                        <div class="netflix-items">
+                            ${row.items.map(item => `
+                                <div class="netflix-item" onclick="playVideo('${item.url}', '${item.title}')">
+                                    <img class="netflix-item-img" src="${item.img}" onerror="this.src='https://via.placeholder.com/130x170/e50914/white?text=${item.title}'">
+                                    <div class="netflix-item-title">${item.title}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+    }
+
+    // ==================== SPOTIFY APP ====================
+    function renderSpotify() {
+        const playlists = [
+            { name: "Top Hits Brasil", songs: "50 músicas", img: IMGS.spotify, audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" },
+            { name: "Sertanejo Raiz", songs: "45 músicas", img: IMGS.spotify, audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" },
+            { name: "Rock Nacional", songs: "40 músicas", img: IMGS.spotify, audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3" }
+        ];
+        
+        return `
+            <div style="background:#121212;min-height:100%">
+                <div class="spotify-header">
+                    <h2 style="margin:0;color:white">🎵 Spotify</h2>
+                    <span style="background:#1DB954;padding:2px 8px;border-radius:20px;font-size:10px;margin-top:5px;display:inline-block">BAIXADO</span>
+                </div>
+                <div style="padding:15px">
+                    <div style="background:#1DB95420;padding:15px;border-radius:12px;margin-bottom:20px">
+                        <div style="display:flex;align-items:center;gap:15px;flex-wrap:wrap">
+                            <img src="${IMGS.spotify}" style="width:50px;height:50px">
+                            <div style="flex:1">
+                                <h3 style="margin:0;color:white">Daily Mix 1</h3>
+                                <p style="margin:5px 0 0;font-size:12px;color:#ccc">Suas músicas favoritas</p>
+                            </div>
+                            <button onclick="playVideo('https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3', 'Daily Mix 1')" style="width:auto;background:#1DB954;margin:0">▶ Play</button>
+                        </div>
+                    </div>
+                    <h3 style="color:white">Suas Playlists</h3>
+                    ${playlists.map(p => `
+                        <div class="playlist-item" onclick="playVideo('${p.audio}', '${p.name}')">
+                            <img class="playlist-img" src="${p.img}">
+                            <div>
+                                <h4 style="margin:0;color:white">${p.name}</h4>
+                                <p style="margin:3px 0 0;font-size:11px;color:#ccc">${p.songs}</p>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    }
+
+    // ==================== TIKTOK APP ====================
+    function renderTikTok() {
+        const videos = [
+            { user: "@maria_dance", likes: "1.2M", desc: "#dancechallenge", url: VIDEO_URLS.video1, img: IMGS.poster1 },
+            { user: "@comedia_br", likes: "890K", desc: "Humor brasileiro", url: VIDEO_URLS.video2, img: IMGS.poster2 },
+            { user: "@receitas_facil", likes: "2.1M", desc: "Receita de 5 min", url: VIDEO_URLS.video3, img: IMGS.poster3 }
+        ];
+        
+        return `
+            <div style="background:#000;min-height:100%">
+                <div style="position:sticky;top:0;background:#000;padding:15px;text-align:center;border-bottom:1px solid #222">
+                    <h1 style="margin:0;color:white">📱 TikTok</h1>
+                    <span style="background:#ff0050;padding:2px 8px;border-radius:20px;font-size:10px">BAIXADO</span>
+                    <p style="font-size:11px;margin-top:8px;color:#ccc">⬆️ Toque nos vídeos para assistir!</p>
+                </div>
+                ${videos.map(v => `
+                    <div class="tiktok-video" onclick="playVideo('${v.url}', 'TikTok - ${v.user}')">
+                        <img class="tiktok-img" src="${v.img}" onerror="this.src='https://via.placeholder.com/400x300/ff0050/white?text=TikTok'">
+                        <div class="tiktok-info">
+                            <p style="margin:0 0 5px;color:white"><strong>${v.user}</strong></p>
+                            <p style="margin:0;color:#ccc">${v.desc}</p>
+                            <p style="margin:5px 0 0;color:#ff0050">❤️ ${v.likes} curtidas</p>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+    }
+
+    // ==================== PRIME VIDEO APP ====================
+    function renderPrime() {
+        const shows = [
+            { title: "The Boys", url: VIDEO_URLS.video1, img: IMGS.poster1 },
+            { title: "Reacher", url: VIDEO_URLS.video2, img: IMGS.poster2 },
+            { title: "Jack Ryan", url: VIDEO_URLS.video3, img: IMGS.poster3 },
+            { title: "The Marvelous Mrs. Maisel", url: VIDEO_URLS.video4, img: IMGS.poster4 }
+        ];
+        
+        return `
+            <div style="background:linear-gradient(135deg,#1a2a3a,#0a1a2a);min-height:100%">
+                <div style="padding:20px">
+                    <div style="display:flex;align-items:center;gap:15px;margin-bottom:20px">
+                        <img src="${IMGS.prime}" style="width:50px;height:50px">
+                        <h1 style="color:#00a8e1;margin:0">Prime Video</h1>
+                    </div>
+                    <span style="background:#00a8e1;padding:2px 8px;border-radius:20px;font-size:10px">BAIXADO</span>
+                    <h3 style="color:white;margin-top:20px">⭐ Amazon Originals</h3>
+                    <div style="display:flex;gap:10px;overflow-x:auto">
+                        ${shows.map(s => `
+                            <div onclick="playVideo('${s.url}', '${s.title}')" style="min-width:130px;background:#00a8e140;border-radius:8px;overflow:hidden;cursor:pointer">
+                                <img src="${s.img}" style="width:100%;height:150px;object-fit:cover">
+                                <p style="padding:8px;text-align:center;margin:0;color:white">${s.title}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    // ==================== DISNEY+ APP ====================
+    function renderDisney() {
+        const shows = [
+            { title: "Loki", url: VIDEO_URLS.video1, img: IMGS.poster1 },
+            { title: "WandaVision", url: VIDEO_URLS.video2, img: IMGS.poster2 },
+            { title: "The Mandalorian", url: VIDEO_URLS.video3, img: IMGS.poster3 },
+            { title: "Ahsoka", url: VIDEO_URLS.video4, img: IMGS.poster4 }
+        ];
+        
+        return `
+            <div style="background:linear-gradient(135deg,#0a2a3a,#001a2a);min-height:100%">
+                <div style="padding:20px">
+                    <div style="display:flex;align-items:center;gap:15px;margin-bottom:20px">
+                        <img src="${IMGS.disney}" style="width:50px;height:50px">
+                        <h1 style="color:white;margin:0">Disney+</h1>
+                    </div>
+                    <span style="background:#ffffff20;padding:2px 8px;border-radius:20px;font-size:10px">BAIXADO</span>
+                    <h3 style="color:white;margin-top:20px">⭐ Marvel Studios</h3>
+                    <div style="display:flex;gap:10px;overflow-x:auto">
+                        ${shows.map(s => `
+                            <div onclick="playVideo('${s.url}', '${s.title}')" style="min-width:130px;background:#ffffff20;border-radius:8px;overflow:hidden;cursor:pointer">
+                                <img src="${s.img}" style="width:100%;height:150px;object-fit:cover">
+                                <p style="padding:8px;text-align:center;margin:0;color:white">${s.title}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    // ==================== HBO APP ====================
+    function renderHBO() {
+        return `
+            <div style="background:linear-gradient(135deg,#1a0a2a,#0a001a);min-height:100%">
+                <div style="padding:20px;text-align:center">
+                    <div style="font-size:60px">🎬</div>
+                    <h1 style="color:#9b59b6">HBO Max</h1>
+                    <span style="background:#9b59b6;padding:2px 8px;border-radius:20px;font-size:10px">BAIXADO</span>
+                    <div style="margin-top:20px">
+                        <div onclick="playVideo('${VIDEO_URLS.video1}', 'Game of Thrones')" style="background:#9b59b620;padding:15px;border-radius:10px;margin:10px 0;cursor:pointer">
+                            🐉 Game of Thrones
+                        </div>
+                        <div onclick="playVideo('${VIDEO_URLS.video2}', 'House of the Dragon')" style="background:#9b59b620;padding:15px;border-radius:10px;margin:10px 0;cursor:pointer">
+                            🐲 House of the Dragon
+                        </div>
+                        <div onclick="playVideo('${VIDEO_URLS.video3}', 'The Last of Us')" style="background:#9b59b620;padding:15px;border-radius:10px;margin:10px 0;cursor:pointer">
+                            🧟 The Last of Us
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderStar() {
+        return `
+            <div style="background:linear-gradient(135deg,#1a2a1a,#0a1a0a);min-height:100%">
+                <div style="padding:20px;text-align:center">
+                    <div style="font-size:60px">⭐</div>
+                    <h1 style="color:#f1c40f">Star+</h1>
+                    <span style="background:#f1c40f;padding:2px 8px;border-radius:20px;font-size:10px">BAIXADO</span>
+                    <div style="margin-top:20px">
+                        <div onclick="playVideo('${VIDEO_URLS.video4}', 'Futebol Ao Vivo')" style="background:#f1c40f20;padding:15px;border-radius:10px;margin:10px 0;cursor:pointer">
+                            ⚽ Futebol Ao Vivo
+                        </div>
+                        <div onclick="playVideo('${VIDEO_URLS.video5}', 'UFC Fight')" style="background:#f1c40f20;padding:15px;border-radius:10px;margin:10px 0;cursor:pointer">
+                            🥊 UFC Fight Night
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    // ==================== DOWNLOAD ====================
+    function downloadApp(app) {
+        if (installedApps.find(a => a.id === app.id)) {
+            toast(`✅ ${app.name} já está baixado!`);
+            openApp(app.appType, app.name);
+            return;
+        }
+        
+        const bar = document.getElementById("downloadBar");
+        const fill = document.getElementById("progressFill");
+        const percent = document.getElementById("downloadPercent");
+        const nameSpan = document.getElementById("downloadName");
+        
+        nameSpan.innerHTML = `📥 Baixando: ${app.name}`;
+        bar.style.display = "block";
+        
+        let progress = 0;
+        const interval = setInterval(() => {
+            progress += 15;
+            if (progress >= 100) {
+                clearInterval(interval);
+                fill.style.width = "100%";
+                percent.innerHTML = "100%";
+                setTimeout(() => {
+                    bar.style.display = "none";
+                    fill.style.width = "0%";
+                    installedApps.push({ ...app, installedDate: new Date().toISOString() });
+                    localStorage.setItem("installedApps", JSON.stringify(installedApps));
+                    toast(`✅ ${app.name} baixado! Abrindo...`);
+                    openApp(app.appType, app.name);
+                    renderGrid();
+                }, 500);
+            } else {
+                fill.style.width = `${progress}%`;
+                percent.innerHTML = `${Math.floor(progress)}%`;
+            }
+        }, 100);
+    }
+
+    function uninstallApp(id) {
+        if (confirm("Desinstalar este app?")) {
+            installedApps = installedApps.filter(a => a.id !== id);
+            localStorage.setItem("installedApps", JSON.stringify(installedApps));
+            toast("🗑️ App desinstalado!");
+            renderGrid();
+        }
+    }
+
+    function openApp(appType, appName) {
+        const modal = document.getElementById("appModal");
+        const modalTitle = document.getElementById("modalTitle");
+        const modalContent = document.getElementById("modalContent");
+        
+        modalTitle.innerHTML = `📱 ${appName}`;
+        
+        switch(appType) {
+            case "youtube": modalContent.innerHTML = renderYouTube(); break;
+            case "netflix": modalContent.innerHTML = renderNetflix(); break;
+            case "spotify": modalContent.innerHTML = renderSpotify(); break;
+            case "tiktok": modalContent.innerHTML = renderTikTok(); break;
+            case "prime": modalContent.innerHTML = renderPrime(); break;
+            case "disney": modalContent.innerHTML = renderDisney(); break;
+            case "hbo": modalContent.innerHTML = renderHBO(); break;
+            case "star": modalContent.innerHTML = renderStar(); break;
+            default: modalContent.innerHTML = `<div style="padding:40px;text-align:center"><div style="font-size:60px">📱</div><h2 style="color:white">${appName}</h2></div>`;
+        }
+        
+        modal.classList.add("active");
+    }
+
+    function closeModal() {
+        document.getElementById("appModal").classList.remove("active");
+    }
+
+    function toast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.style.display = "block";
+        setTimeout(() => t.style.display = "none", 2000);
+    }
+
+    // ==================== RENDER GRID ====================
+    let currentPage = "home";
+
+    function renderGrid() {
+        const grid = document.getElementById("grid");
+        const pageTitle = document.getElementById("page-title");
+        const featuredDiv = document.getElementById("featured");
+        
+        if (currentPage === "home") {
+            pageTitle.innerHTML = "🏠 Início - 6 Apps Disponíveis";
+            featuredDiv.style.display = "block";
+            grid.innerHTML = availableApps.map(app => `
+                <div class="card">
+                    <img class="card-img" src="${app.icon}" onerror="this.src='https://via.placeholder.com/300x120/667eea/white?text=${app.name}'">
+                    <div class="card-content">
+                        <h3>${app.name}</h3>
+                        <p>${app.description}</p>
+                        <p style="font-size:10px">📦 ${app.size}</p>
+                        <button onclick="downloadApp(${JSON.stringify(app).replace(/"/g, '&quot;')})">⬇️ Baixar</button>
+                    </div>
+                </div>
+            `).join("");
+        } 
+        else if (currentPage === "apps") {
+            pageTitle.innerHTML = "📱 Todos os 6 Apps";
+            featuredDiv.style.display = "none";
+            grid.innerHTML = availableApps.map(app => `
+                <div class="card">
+                    <img class="card-img" src="${app.icon}" onerror="this.src='https://via.placeholder.com/300x120/667eea/white?text=${app.name}'">
+                    <div class="card-content">
+                        <h3>${app.name}</h3>
+                        <p>${app.description}</p>
+                        <p style="font-size:10px">📦 ${app.size}</p>
+                        <button onclick="downloadApp(${JSON.stringify(app).replace(/"/g, '&quot;')})">⬇️ Baixar</button>
+                    </div>
+                </div>
+            `).join("");
+        }
+        else if (currentPage === "downloads") {
+            pageTitle.innerHTML = "✅ Meus Downloads";
+            featuredDiv.style.display = "none";
+            if (installedApps.length === 0) {
+                grid.innerHTML = `<div style="text-align:center;padding:40px;color:#888">📭 Nenhum app baixado<br><small>Toque em "Baixar" nos apps disponíveis</small></div>`;
+                return;
+            }
+            grid.innerHTML = installedApps.map(app => `
+                <div class="card">
+                    <img class="card-img" src="${app.icon}" onerror="this.src='https://via.placeholder.com/300x120/667eea/white?text=${app.name}'">
+                    <div class="card-content">
+                        <h3>${app.name}</h3>
+                        <p>${app.description}</p>
+                        <button onclick="openApp('${app.appType}', '${app.name}')">▶ Abrir App</button>
+                        <button class="btn-danger" onclick="uninstallApp(${app.id})">🗑️ Desinstalar</button>
+                    </div>
+                </div>
+            `).join("");
+        }
+        else if (currentPage === "playstore") {
+            pageTitle.innerHTML = "🛍️ Play Store - Mais Apps";
+            featuredDiv.style.display = "none";
+            grid.innerHTML = playStoreApps.map(app => `
+                <div class="card">
+                    <img class="card-img" src="${app.icon}" onerror="this.src='https://via.placeholder.com/300x120/667eea/white?text=${app.name}'">
+                    <div class="card-content">
+                        <h3>${app.name}</h3>
+                        <p>${app.description}</p>
+                        <p style="font-size:10px">📦 ${app.size}</p>
+                        <button onclick="downloadApp(${JSON.stringify(app).replace(/"/g, '&quot;')})">⬇️ Baixar</button>
+                    </div>
+                </div>
+            `).join("");
+        }
+    }
+
+    // ==================== NAVEGAÇÃO ====================
+    document.getElementById("menu-home").onclick = () => { currentPage = "home"; setActive("menu-home"); renderGrid(); };
+    document.getElementById("menu-apps").onclick = () => { currentPage = "apps"; setActive("menu-apps"); renderGrid(); };
+    document.getElementById("menu-downloads").onclick = () => { currentPage = "downloads"; setActive("menu-downloads"); renderGrid(); };
+    document.getElementById("menu-playstore").onclick = () => { currentPage = "playstore"; setActive("menu-playstore"); renderGrid(); };
+    
+    function setActive(activeId) {
+        document.querySelectorAll(".bottom-menu button").forEach(btn => btn.classList.remove("active"));
+        document.getElementById(activeId).classList.add("active");
+    }
+    
+    document.getElementById("closeModalBtn").onclick = closeModal;
+    document.getElementById("closeVideoBtn").onclick = closeVideoPlayer;
+    document.getElementById("playPauseVideoBtn").onclick = () => {
+        const v = document.getElementById("globalVideoPlayer");
+        const btn = document.getElementById("playPauseVideoBtn");
+        if (v.paused) { v.play(); btn.innerHTML = "⏸ Pausar"; }
+        else { v.pause(); btn.innerHTML = "▶ Play"; }
+    };
+    document.getElementById("fullscreenVideoBtn").onclick = () => {
+        const v = document.getElementById("globalVideoPlayer");
+        if (v.requestFullscreen) v.requestFullscreen();
+    };
+    
+    window.playVideo = playVideo;
+    
+    renderGrid();
+    toast("📱 6 APPS FUNCIONANDO! Baixe YouTube, Netflix, Spotify, TikTok, Prime Video e Disney+!");
+</script>
+</body>
+</html>
